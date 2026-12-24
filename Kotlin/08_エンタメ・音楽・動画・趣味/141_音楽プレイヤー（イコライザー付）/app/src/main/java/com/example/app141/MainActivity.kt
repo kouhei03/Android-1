@@ -1,3 +1,9 @@
+/*
+ * ファイル概要: 画面のエントリーポイントとCompose UIを定義します。
+ * 使用方法: 項目名とメモを入力して追加し、一覧を確認できます。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
 package com.example.app141
 
 import android.os.Bundle

@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# ファイル概要: 指定カテゴリのAndroidアプリプロジェクトを一括生成します。
+# 使用方法: python3 scaffold_apps.py を実行します。
+# 起動方法: 対象ディレクトリへ移動してPythonスクリプトを実行します。
+# ビルド方法: 生成後に各プロジェクトで ./gradlew assembleDebug を実行します。
 """Generate boilerplate for apps 002-020 based on 001_シンプルなToDoリスト."""
 import os
 import shutil

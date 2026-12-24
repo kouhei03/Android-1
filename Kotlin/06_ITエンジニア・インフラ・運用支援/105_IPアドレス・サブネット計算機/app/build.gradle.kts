@@ -1,3 +1,9 @@
+/*
+ * ファイル概要: ルートまたはアプリモジュールのGradleビルド設定を定義します。
+ * 使用方法: Android StudioまたはGradleラッパーからビルド設定を読み込みます。
+ * 起動方法: Android Studioでアプリモジュールを選択し、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")

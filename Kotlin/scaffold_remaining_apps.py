@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# ファイル概要: 未構築のKotlinアプリプロジェクトを一括生成します。
+# 使用方法: python3 scaffold_remaining_apps.py を実行します。
+# 起動方法: 対象ディレクトリへ移動してPythonスクリプトを実行します。
+# ビルド方法: 生成後に各プロジェクトで ./gradlew assembleDebug を実行します。
 """Scaffold every Kotlin app directory that is missing Android sources."""
 import os
 import shutil

@@ -1,3 +1,9 @@
+/*
+ * ファイル概要: 画面状態とRoomデータ操作を仲介します。
+ * 使用方法: 画面操作に応じてアプリの記録を追加・削除します。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
 package com.example.app129
 
 import android.app.Application
