@@ -1,0 +1,58 @@
+package com.example.stickynotes.widget
+
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.Context
+import android.content.Intent
+import android.widget.RemoteViews
+import com.example.stickynotes.MainActivity
+import com.example.stickynotes.NoteColors
+import com.example.stickynotes.R
+import com.example.stickynotes.data.StickyNote
+import com.example.stickynotes.data.StickyNoteDatabase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+
+class StickyNoteWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val note = StickyNoteDatabase.getInstance(context).stickyNoteDao().getWidgetNote()
+                appWidgetIds.forEach { id ->
+                    appWidgetManager.updateAppWidget(id, buildViews(context, note))
+                }
+            } finally {
+                pendingResult.finish()
+            }
+        }
+    }
+
+    private fun buildViews(context: Context, note: StickyNote?): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_sticky_note)
+        if (note == null) {
+            views.setTextViewText(R.id.widget_content, "付箋がありません")
+            views.setInt(R.id.widget_root, "setBackgroundColor", NoteColors.of(0))
+        } else {
+            views.setTextViewText(R.id.widget_content, note.content)
+            views.setInt(R.id.widget_root, "setBackgroundColor", NoteColors.of(note.colorIndex))
+        }
+        val launchIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        views.setOnClickPendingIntent(R.id.widget_root, pendingIntent)
+        return views
+    }
+}
