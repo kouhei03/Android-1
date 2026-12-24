@@ -1,0 +1,20 @@
+package com.example.learningroadmap.data
+
+import kotlinx.coroutines.flow.Flow
+
+class RoadmapRepository(private val dao: RoadmapDao) {
+    val roadmaps: Flow<List<Roadmap>> = dao.getRoadmaps()
+    fun steps(roadmapId: Long): Flow<List<RoadmapStep>> = dao.getSteps(roadmapId)
+    suspend fun seed() {
+        if (dao.roadmapCount() > 0) return
+        val roadmapId = dao.insertRoadmap(Roadmap(title = "英語資格のロードマップ", period = "3か月"))
+        dao.insertStep(RoadmapStep(roadmapId = roadmapId, title = "基礎文法", description = "品詞と時制を復習", progress = 100, isDone = true, sortOrder = 1))
+        dao.insertStep(RoadmapStep(roadmapId = roadmapId, title = "単語学習", description = "毎日30語", progress = 40, sortOrder = 2))
+        dao.insertStep(RoadmapStep(roadmapId = roadmapId, title = "過去問演習", description = "週末に模試", progress = 0, sortOrder = 3))
+    }
+    suspend fun addRoadmap(title: String, period: String) = dao.insertRoadmap(Roadmap(title = title.trim(), period = period.trim()))
+    suspend fun deleteRoadmap(roadmap: Roadmap) = dao.deleteRoadmap(roadmap)
+    suspend fun addStep(step: RoadmapStep) = dao.insertStep(step)
+    suspend fun updateStep(step: RoadmapStep) = dao.updateStep(step)
+    suspend fun deleteStep(step: RoadmapStep) = dao.deleteStep(step)
+}
