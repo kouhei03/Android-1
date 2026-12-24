@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.clipboardhistory
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -30,7 +32,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalCoroutinesApi::class)
+// ブロック設定: ViewModel。画面用の状態を保持し、Repositoryへデータ操作を依頼します。
 class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(application) {
     private val database = ClipboardHistoryDatabase.getInstance(application)
     private val repository = ClipboardHistoryRepository(
@@ -74,14 +78,17 @@ class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun selectAccount(account: Account) {
         _selectedAccountId.value = account.id
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun setQuery(query: String) {
         _query.value = query
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun addAccount(name: String, colorIndex: Int) {
         if (name.trim().isEmpty()) return
         viewModelScope.launch {
@@ -90,6 +97,7 @@ class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun updateAccount(account: Account, name: String, colorIndex: Int) {
         val trimmedName = name.trim()
         if (trimmedName.isEmpty()) return
@@ -98,6 +106,7 @@ class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun deleteAccount(account: Account) {
         if (accounts.value.size <= 1) {
             _messages.tryEmit("最後のアカウントは削除できません")
@@ -111,6 +120,7 @@ class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun captureClipboard(silent: Boolean = false) {
         viewModelScope.launch {
             val text = readClipboardText()
@@ -143,11 +153,13 @@ class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun copyToClipboard(text: String) {
         clipboardManager.setPrimaryClip(ClipData.newPlainText("clipboard_history", text))
         _messages.tryEmit("コピーしました")
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun addEntry(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return
@@ -157,12 +169,14 @@ class ClipboardHistoryViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun togglePin(entry: ClipEntry) {
         viewModelScope.launch {
             repository.togglePin(entry)
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun deleteEntry(entry: ClipEntry) {
         viewModelScope.launch {
             repository.deleteEntry(entry)

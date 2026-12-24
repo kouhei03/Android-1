@@ -4,8 +4,11 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.studyroom.data
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import kotlinx.coroutines.flow.Flow
+// ブロック設定: Repository。DAOへのアクセスを集約し、ViewModelへ公開します。
 class StudyRoomRepository(private val dao:StudyRoomDao){
  val sessions:Flow<List<StudyRoomSession>>=dao.getSessions()
  suspend fun insert(v:StudyRoomSession)=dao.insert(v);suspend fun delete(v:StudyRoomSession)=dao.delete(v)

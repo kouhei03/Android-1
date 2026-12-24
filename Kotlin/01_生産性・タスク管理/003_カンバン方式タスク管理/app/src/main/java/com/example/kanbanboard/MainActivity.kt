@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.kanbanboard
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -68,7 +70,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.kanbanboard.data.KanbanTask
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -80,7 +84,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun KanbanBoardTheme(content: @Composable () -> Unit) {
     val colorScheme = androidx.compose.material3.lightColorScheme(
         primary = Color(0xFF1E6FB8),
@@ -94,6 +100,7 @@ fun KanbanBoardTheme(content: @Composable () -> Unit) {
 
 private val priorityLabels = listOf("低", "中", "高")
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun priorityColor(priority: Int): Color = when (priority) {
     2 -> MaterialTheme.colorScheme.error
@@ -101,8 +108,11 @@ private fun priorityColor(priority: Int): Color = when (priority) {
     else -> Color(0xFF4CAF50)
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun KanbanApp(viewModel: KanbanViewModel = viewModel()) {
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val statuses = KanbanStatus.entries
@@ -111,7 +121,9 @@ fun KanbanApp(viewModel: KanbanViewModel = viewModel()) {
     var editingTask by remember { mutableStateOf<KanbanTask?>(null) }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = {
                     Text(
@@ -135,11 +147,13 @@ fun KanbanApp(viewModel: KanbanViewModel = viewModel()) {
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
             Row(
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
@@ -207,6 +221,7 @@ fun KanbanApp(viewModel: KanbanViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun KanbanColumn(
     status: KanbanStatus,
@@ -220,7 +235,9 @@ private fun KanbanColumn(
     val isLast = status == KanbanStatus.entries.last()
 
     Column(modifier = Modifier.fillMaxSize()) {
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
         Row(
+            // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(vertical = 8.dp),
@@ -247,6 +264,7 @@ private fun KanbanColumn(
 
         if (tasks.isEmpty()) {
             Column(
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 48.dp),
@@ -267,10 +285,12 @@ private fun KanbanColumn(
             }
         } else {
             LazyColumn(
+                // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(tasks, key = { it.id }) { task ->
+                    // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                     TaskCard(
                         task = task,
                         canMoveLeft = !isFirst,
@@ -287,6 +307,7 @@ private fun KanbanColumn(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun TaskCard(
     task: KanbanTask,
@@ -298,6 +319,7 @@ private fun TaskCard(
     onDelete: () -> Unit
 ) {
     Card(
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
@@ -305,7 +327,9 @@ private fun TaskCard(
         )
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Box(
                     modifier = Modifier
                         .size(10.dp)
@@ -338,6 +362,7 @@ private fun TaskCard(
                 )
             }
             Row(
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -372,6 +397,7 @@ private fun TaskCard(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun TaskDialog(
     dialogTitle: String,
@@ -388,7 +414,9 @@ private fun TaskDialog(
         title = { Text(dialogTitle) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = title,
                     onValueChange = { title = it },
                     label = { Text("タイトル") },
@@ -396,6 +424,7 @@ private fun TaskDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = description,
                     onValueChange = { description = it },
                     label = { Text("説明") },
@@ -408,6 +437,7 @@ private fun TaskDialog(
                     style = MaterialTheme.typography.labelLarge
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                     priorityLabels.forEachIndexed { index, label ->
                         FilterChip(
                             selected = priority == index,

@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ブロック設定: Manifestルート。アプリの権限とコンポーネント宣言範囲を定義します。 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- ブロック設定: 権限宣言。アプリが利用するAndroid機能の許可をOSへ通知します。 -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- ブロック設定: Application設定。アプリ名、バックアップ、テーマ、エントリーを定義します。 -->
     <application
         android:allowBackup="true"
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <!-- ブロック設定: Activity宣言。起動画面クラスと外部公開状態を定義します。 -->
         <activity android:name=".MainActivity" android:exported="true">
+            <!-- ブロック設定: Intentフィルター。アプリの起動アクションとランチャー登録を定義します。 -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

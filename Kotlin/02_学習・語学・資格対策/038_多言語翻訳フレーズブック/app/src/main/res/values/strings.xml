@@ -1,2 +1,3 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ブロック設定: リソースルート。文字列や色などの名称付きリソースを定義します。 -->
 <resources><string name="app_name">フレーズブック</string></resources>

@@ -4,9 +4,11 @@
  * 起動方法: Android Studioでアプリモジュールを選択し、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: プラグイン管理。AndroidとGradleプラグインの検索リポジトリを定義します。
 pluginManagement {
     repositories { google(); mavenCentral(); gradlePluginPortal() }
 }
+// ブロック設定: 依存解決。ライブラリを取得するリポジトリとモードを定義します。
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral() }

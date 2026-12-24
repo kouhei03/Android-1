@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.dailyphrase
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -58,7 +60,9 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -66,7 +70,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun DailyPhraseTheme(content: @Composable () -> Unit) {
     val scheme = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF6D4C41),
@@ -80,8 +86,11 @@ fun DailyPhraseTheme(content: @Composable () -> Unit) {
 
 private enum class PhraseTab(val label: String) { TODAY("今日"), FAVORITES("お気に入り"), HISTORY("履歴") }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun DailyPhraseApp(viewModel: PhraseViewModel = viewModel(), onSchedule: (Int) -> Unit) {
     val phrases by viewModel.phrases.collectAsStateWithLifecycle()
     var tab by remember { mutableStateOf(PhraseTab.TODAY) }
@@ -103,15 +112,21 @@ fun DailyPhraseApp(viewModel: PhraseViewModel = viewModel(), onSchedule: (Int) -
     }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = { CenterAlignedTopAppBar(title = { Text("毎日1フレーズ", fontWeight = FontWeight.Bold) }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)) },
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+                // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                 Column(Modifier.padding(14.dp)) {
+                    // ブロック詳細: Columnは子要素を縦方向に配置します。
                     Text("通知時刻", style = MaterialTheme.typography.labelLarge)
                     Slider(value = hour, onValueChange = { hour = it }, valueRange = 0f..23f, steps = 22)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                         Text("${hour.toInt()}:00")
                         FilterChip(selected = true, onClick = { onSchedule(hour.toInt()) }, label = { Text("スケジュール") })
                     }
@@ -119,6 +134,7 @@ fun DailyPhraseApp(viewModel: PhraseViewModel = viewModel(), onSchedule: (Int) -
             }
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 PhraseTab.entries.forEach { item ->
                     FilterChip(selected = tab == item, onClick = { tab = item }, label = { Text(item.label) })
                 }
@@ -126,6 +142,7 @@ fun DailyPhraseApp(viewModel: PhraseViewModel = viewModel(), onSchedule: (Int) -
             if (tab == PhraseTab.HISTORY) {
                 Spacer(Modifier.height(6.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                     historyDates.take(4).forEach { date ->
                         FilterChip(
                             selected = historyDate == date,
@@ -137,7 +154,9 @@ fun DailyPhraseApp(viewModel: PhraseViewModel = viewModel(), onSchedule: (Int) -
             }
             Spacer(Modifier.height(8.dp))
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
                 items(shown, key = { it.id }) { phrase ->
+                    // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                     PhraseCard(phrase, onFavorite = { viewModel.toggleFavorite(phrase) })
                 }
                 item { Spacer(Modifier.height(16.dp)) }
@@ -146,15 +165,19 @@ fun DailyPhraseApp(viewModel: PhraseViewModel = viewModel(), onSchedule: (Int) -
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun PhraseCard(phrase: Phrase, onFavorite: () -> Unit) {
     Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         Column(Modifier.padding(16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Text(phrase.text, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(phrase.reading, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.secondary)
             Spacer(Modifier.height(6.dp))
             Text(phrase.translation)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 IconButton(onClick = onFavorite) { Icon(if (phrase.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder, contentDescription = "お気に入り") }
                 IconButton(onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {

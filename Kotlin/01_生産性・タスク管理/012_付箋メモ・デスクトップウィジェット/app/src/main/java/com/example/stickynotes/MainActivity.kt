@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.stickynotes
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -74,7 +76,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -86,7 +90,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun StickyNotesTheme(content: @Composable () -> Unit) {
     val colorScheme = androidx.compose.material3.lightColorScheme(
         primary = Color(0xFFF9A825),
@@ -105,8 +111,11 @@ private fun noteColor(index: Int): Color = Color(NoteColors.of(index))
 private fun formatDateTime(millis: Long): String =
     SimpleDateFormat("yyyy/MM/dd HH:mm", Locale.JAPAN).format(Date(millis))
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun StickyNotesApp(viewModel: StickyNoteViewModel = viewModel()) {
     val notes by viewModel.notes.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -114,7 +123,9 @@ fun StickyNotesApp(viewModel: StickyNoteViewModel = viewModel()) {
     var showAddDialog by remember { mutableStateOf(false) }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = {
                     Text(
@@ -135,12 +146,14 @@ fun StickyNotesApp(viewModel: StickyNoteViewModel = viewModel()) {
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
             OutlinedTextField(
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 value = query,
                 onValueChange = viewModel::setQuery,
                 modifier = Modifier.fillMaxWidth(),
@@ -164,6 +177,7 @@ fun StickyNotesApp(viewModel: StickyNoteViewModel = viewModel()) {
                     verticalItemSpacing = 10.dp
                 ) {
                     items(notes, key = { it.id }) { note ->
+                        // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                         StickyNoteCard(
                             note = note,
                             onClick = { editingNote = note },
@@ -203,6 +217,7 @@ fun StickyNotesApp(viewModel: StickyNoteViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun StickyNoteCard(
     note: StickyNote,
@@ -210,6 +225,7 @@ private fun StickyNoteCard(
     onTogglePin: () -> Unit
 ) {
     Card(
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
@@ -218,7 +234,9 @@ private fun StickyNoteCard(
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(start = 12.dp, end = 4.dp, bottom = 12.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -254,9 +272,11 @@ private fun StickyNoteCard(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun EmptyState(hasQuery: Boolean) {
     Column(
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 48.dp),
@@ -277,6 +297,7 @@ private fun EmptyState(hasQuery: Boolean) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun NoteEditDialog(
     note: StickyNote?,
@@ -299,6 +320,7 @@ private fun NoteEditDialog(
         textContentColor = NoteTextColor,
         title = {
             Row(
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -323,11 +345,13 @@ private fun NoteEditDialog(
         },
         text = {
             Column(
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
                 Row(
+                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -341,6 +365,7 @@ private fun NoteEditDialog(
                 }
                 Spacer(modifier = Modifier.height(12.dp))
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = content,
                     onValueChange = { content = it },
                     modifier = Modifier
@@ -362,6 +387,7 @@ private fun NoteEditDialog(
         },
         dismissButton = {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 if (onDelete != null) {
                     IconButton(onClick = onDelete) {
                         Icon(
@@ -379,6 +405,7 @@ private fun NoteEditDialog(
     )
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun ColorDot(
     color: Color,

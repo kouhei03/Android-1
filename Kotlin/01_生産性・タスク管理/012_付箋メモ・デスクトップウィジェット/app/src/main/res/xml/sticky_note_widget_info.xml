@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- ブロック設定: ウィジェット設定。初期レイアウト、サイズ、更新間隔を定義します。 -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_sticky_note"
     android:minWidth="110dp"

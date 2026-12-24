@@ -4,8 +4,12 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.coursemanager.data
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+// ブロック設定: Roomエンティティ。テーブル名と永続化対象フィールドを定義します。
 @Entity(tableName="courses")
+// ブロック設定: データモデル。画面、ViewModel、Roomで共有するフィールドを定義します。
 data class Course(@PrimaryKey(autoGenerate=true) val id:Long=0,val title:String,val provider:String,val progress:Int=0,val deadlineMillis:Long=0L,val url:String="")

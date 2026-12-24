@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.spacedrepetition
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -53,7 +55,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -61,7 +65,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun SpacedTheme(content: @Composable () -> Unit) {
     val scheme = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF6750A4),
@@ -71,8 +77,11 @@ fun SpacedTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun SpacedApp(viewModel: ReviewViewModel = viewModel()) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val allCards by viewModel.allCards.collectAsStateWithLifecycle()
@@ -85,7 +94,9 @@ fun SpacedApp(viewModel: ReviewViewModel = viewModel()) {
     val dueCount = allCards.count { it.nextReviewAt <= System.currentTimeMillis() }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = { Text("復習スケジュール", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -94,8 +105,11 @@ fun SpacedApp(viewModel: ReviewViewModel = viewModel()) {
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Card(modifier = Modifier.fillMaxWidth()) {
+                // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                 Row(modifier = Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                     Text("カード数\n${allCards.size}", fontWeight = FontWeight.Bold)
                     Text("復習予定\n$dueCount", fontWeight = FontWeight.Bold)
                     val reviewed = allCards.sumOf { it.reviews }
@@ -104,30 +118,43 @@ fun SpacedApp(viewModel: ReviewViewModel = viewModel()) {
             }
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(value = front, onValueChange = { front = it }, label = { Text("表面") }, modifier = Modifier.fillMaxWidth())
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             Spacer(Modifier.height(6.dp))
             OutlinedTextField(value = back, onValueChange = { back = it }, label = { Text("裏面") }, modifier = Modifier.fillMaxWidth())
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             Spacer(Modifier.height(6.dp))
             Button(onClick = { viewModel.add(front, back); front = ""; back = "" }, enabled = front.trim().isNotEmpty() && back.trim().isNotEmpty(), modifier = Modifier.fillMaxWidth()) {
+                // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                 Icon(Icons.Filled.Add, contentDescription = null); Text("カードを追加")
             }
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(value = query, onValueChange = viewModel::setQuery, label = { Text("検索") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 ReviewFilter.entries.forEach { item ->
                     FilterChip(selected = filter == item, onClick = { viewModel.setFilter(item) }, label = { Text(item.label) })
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxSize()) {
+                // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
                 items(cards, key = { it.id }) { card ->
+                    // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                     Card(modifier = Modifier.fillMaxWidth()) {
+                        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                         Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
+                            // ブロック詳細: Columnは子要素を縦方向に配置します。
                             Text(card.front, style = MaterialTheme.typography.titleMedium)
                             if (revealedId == card.id) {
                                 Text(card.back, modifier = Modifier.padding(top = 6.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                                     Button(onClick = { viewModel.schedule(card, "again"); revealedId = null }) { Text("もう一度") }
+                                        // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                                     Button(onClick = { viewModel.schedule(card, "good"); revealedId = null }) { Text("普通") }
+                                        // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                                     Button(onClick = { viewModel.schedule(card, "easy"); revealedId = null }) { Text("簡単") }
+                                        // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                                 }
                             } else {
                                 TextButton(onClick = { revealedId = card.id }) { Text("答えを見る") }
@@ -152,6 +179,7 @@ fun SpacedApp(viewModel: ReviewViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun EditCardDialog(card: ReviewCard, onDismiss: () -> Unit, onConfirm: (String, String) -> Unit) {
     var front by remember(card.id) { mutableStateOf(card.front) }
@@ -162,8 +190,10 @@ private fun EditCardDialog(card: ReviewCard, onDismiss: () -> Unit, onConfirm: (
         text = {
             Column {
                 OutlinedTextField(front, { front = it }, label = { Text("表面") }, modifier = Modifier.fillMaxWidth())
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(back, { back = it }, label = { Text("裏面") }, modifier = Modifier.fillMaxWidth())
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(front, back) }, enabled = front.trim().isNotEmpty() && back.trim().isNotEmpty()) { Text("保存") } },

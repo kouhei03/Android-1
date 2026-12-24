@@ -1,3 +1,4 @@
+rem ブロック設定: Gradleラッパー起動バッチ。Windowsでラップ済みGradleを起動します。
 @rem
 @rem Copyright 2015 the original author or authors.
 @rem

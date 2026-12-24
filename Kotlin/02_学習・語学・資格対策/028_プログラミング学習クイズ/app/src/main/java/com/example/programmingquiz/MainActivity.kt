@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.programmingquiz
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -54,7 +56,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.programmingquiz.data.CodingQuestion
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -62,7 +66,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun ProgrammingQuizTheme(content: @Composable () -> Unit) {
     val scheme = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF00796B),
@@ -74,8 +80,11 @@ fun ProgrammingQuizTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun ProgrammingQuizApp(viewModel: QuizViewModel = viewModel()) {
     val questions by viewModel.questions.collectAsStateWithLifecycle()
     val allQuestions by viewModel.questions.collectAsStateWithLifecycle()
@@ -89,12 +98,16 @@ fun ProgrammingQuizApp(viewModel: QuizViewModel = viewModel()) {
     val languages = listOf("すべて", "Kotlin", "Java", "Python")
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = { CenterAlignedTopAppBar(title = { Text("プログラミングクイズ", fontWeight = FontWeight.Bold) }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)) },
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
         floatingActionButton = androidx.compose.material3.FloatingActionButton(onClick = { dialog = null; showDialog = true }) { Icon(Icons.Filled.Add, contentDescription = "問題追加") },
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 languages.forEach { item ->
                     FilterChip(selected = language == item, onClick = { viewModel.setLanguage(item); quizIndex = 0; selected = null }, label = { Text(item) })
                 }
@@ -122,6 +135,7 @@ fun ProgrammingQuizApp(viewModel: QuizViewModel = viewModel()) {
             }
             Spacer(Modifier.height(8.dp))
             Button(onClick = { quizIndex = 0; selected = null; score = 0; streak = 0 }) { Text("リセット") }
+                // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
         }
     }
     if (showDialog) QuestionDialog(dialog, onDismiss = { showDialog = false }, onConfirm = { lang, title, question, options, answer, explanation ->
@@ -130,12 +144,16 @@ fun ProgrammingQuizApp(viewModel: QuizViewModel = viewModel()) {
     })
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun QuizCard(item: CodingQuestion, selected: Int?, onSelect: (Int) -> Unit, onNext: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val options = item.optionsJson.split("|")
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         Column(Modifier.padding(16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(Modifier.fillMaxWidth()) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Text(item.title, Modifier.weight(1f), fontWeight = FontWeight.Bold)
                 IconButton(onClick = onEdit) { Icon(Icons.Filled.Edit, contentDescription = "編集") }
                 IconButton(onClick = onDelete) { Icon(Icons.Filled.Delete, contentDescription = "削除") }
@@ -150,6 +168,7 @@ private fun QuizCard(item: CodingQuestion, selected: Int?, onSelect: (Int) -> Un
                     else -> MaterialTheme.colorScheme.surface
                 }
                 Card(Modifier.fillMaxWidth().padding(vertical = 3.dp), colors = CardDefaults.cardColors(containerColor = color), shape = RoundedCornerShape(10.dp)) {
+                    // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                     TextButton(onClick = { onSelect(index) }, modifier = Modifier.fillMaxWidth()) { Text(option) }
                 }
             }
@@ -159,11 +178,13 @@ private fun QuizCard(item: CodingQuestion, selected: Int?, onSelect: (Int) -> Un
                 Text(item.explanation)
                 Spacer(Modifier.height(6.dp))
                 Button(onClick = onNext) { Text("次の問題") }
+                    // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
             }
         }
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun QuestionDialog(question: CodingQuestion?, onDismiss: () -> Unit, onConfirm: (String, String, String, List<String>, Int, String) -> Unit) {
     var language by remember(question) { mutableStateOf(question?.language ?: "Kotlin") }
@@ -177,12 +198,19 @@ private fun QuestionDialog(question: CodingQuestion?, onDismiss: () -> Unit, onC
         title = { Text(if (question == null) "問題を追加" else "問題を編集") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 OutlinedTextField(language, { language = it }, label = { Text("言語") })
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 OutlinedTextField(title, { title = it }, label = { Text("タイトル") })
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 OutlinedTextField(text, { text = it }, label = { Text("問題") })
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 OutlinedTextField(options, { options = it }, label = { Text("選択肢（改行区切り）") }, maxLines = 4)
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 OutlinedTextField(answer, { answer = it }, label = { Text("正解番号（0から）") })
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 OutlinedTextField(explanation, { explanation = it }, label = { Text("解説") })
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             }
         },
         confirmButton = { TextButton(onClick = {

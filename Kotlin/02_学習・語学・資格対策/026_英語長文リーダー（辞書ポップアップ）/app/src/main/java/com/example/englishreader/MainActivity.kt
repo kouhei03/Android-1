@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.englishreader
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -59,7 +61,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.englishreader.data.ReaderDocument
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -67,7 +71,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun EnglishReaderTheme(content: @Composable () -> Unit) {
     val scheme = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF1565C0),
@@ -79,8 +85,11 @@ fun EnglishReaderTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, content = content)
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun EnglishReaderApp(viewModel: ReaderViewModel = viewModel()) {
     val documents by viewModel.documents.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
@@ -91,7 +100,9 @@ fun EnglishReaderApp(viewModel: ReaderViewModel = viewModel()) {
     BackHandler(enabled = screen !is ReaderScreen.List) { screen = ReaderScreen.List }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = { Text(if (screen is ReaderScreen.List) "英語リーダー" else "本文リーダー", fontWeight = FontWeight.Bold) },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)
@@ -131,9 +142,11 @@ fun EnglishReaderApp(viewModel: ReaderViewModel = viewModel()) {
 
 private sealed interface ReaderScreen {
     data object List : ReaderScreen
+    // ブロック設定: データモデル。画面、ViewModel、Roomで共有するフィールドを定義します。
     data class Reader(val document: ReaderDocument) : ReaderScreen
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun DocumentList(
     documents: List<ReaderDocument>,
@@ -145,13 +158,20 @@ private fun DocumentList(
     onDelete: (ReaderDocument) -> Unit
 ) {
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
         OutlinedTextField(value = query, onValueChange = onQuery, modifier = Modifier.fillMaxWidth(), label = { Text("タイトル・本文を検索") }, shape = RoundedCornerShape(14.dp))
+            // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
         Spacer(Modifier.height(8.dp))
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
             items(documents, key = { it.id }) { document ->
+                // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                 Card(Modifier.fillMaxWidth().clickable { onOpen(document) }) {
+                    // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                     Column(Modifier.padding(14.dp)) {
+                        // ブロック詳細: Columnは子要素を縦方向に配置します。
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                             Text(document.title, Modifier.weight(1f), fontWeight = FontWeight.Bold)
                             IconButton(onClick = { onEdit(document) }) { Icon(Icons.Filled.Edit, contentDescription = "編集") }
                             IconButton(onClick = { onDelete(document) }) { Icon(Icons.Filled.Delete, contentDescription = "削除") }
@@ -175,6 +195,7 @@ private val miniDictionary = mapOf(
     "and" to "そして", "with" to "～と一緒に", "practice" to "練習"
 )
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun ReaderScreenView(document: ReaderDocument, modifier: Modifier, onProgress: (Int) -> Unit) {
     var progress by remember(document.id) { mutableStateOf(document.progress.toFloat()) }
@@ -183,9 +204,11 @@ private fun ReaderScreenView(document: ReaderDocument, modifier: Modifier, onPro
     val bodyWords = document.body.split(Regex("\\s+"))
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
         Text(document.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(8.dp))
         OutlinedTextField(value = lookup, onValueChange = { lookup = it }, modifier = Modifier.fillMaxWidth(), label = { Text("単語を検索") }, shape = RoundedCornerShape(14.dp))
+            // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
         val lookupKey = lookup.trim().lowercase()
         if (lookupKey.isNotEmpty()) Text(miniDictionary[lookupKey] ?: "辞書に登録がありません", Modifier.padding(vertical = 6.dp), color = MaterialTheme.colorScheme.primary)
         Text("文字サイズ", style = MaterialTheme.typography.labelLarge)
@@ -194,8 +217,10 @@ private fun ReaderScreenView(document: ReaderDocument, modifier: Modifier, onPro
         Slider(value = progress, onValueChange = { progress = it }, onValueChangeFinished = { onProgress(progress.toInt()) }, valueRange = 0f..100f)
         Spacer(Modifier.height(8.dp))
         Card(Modifier.fillMaxWidth()) {
+            // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
             SelectionContainer {
                 Column(Modifier.padding(16.dp)) {
+                    // ブロック詳細: Columnは子要素を縦方向に配置します。
                     bodyWords.forEach { word ->
                         Text(
                             text = "$word ",
@@ -209,6 +234,7 @@ private fun ReaderScreenView(document: ReaderDocument, modifier: Modifier, onPro
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun DocumentDialog(document: ReaderDocument?, onDismiss: () -> Unit, onConfirm: (String, String) -> Unit) {
     var title by remember(document) { mutableStateOf(document?.title ?: "") }
@@ -218,8 +244,11 @@ private fun DocumentDialog(document: ReaderDocument?, onDismiss: () -> Unit, onC
         title = { Text(if (document == null) "文書を追加" else "文書を編集") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 OutlinedTextField(title, { title = it }, label = { Text("タイトル") })
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 OutlinedTextField(body, { body = it }, label = { Text("本文（英語）") }, modifier = Modifier.fillMaxWidth(), maxLines = 8)
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             }
         },
         confirmButton = { TextButton(onClick = { onConfirm(title, body) }, enabled = title.isNotBlank() && body.isNotBlank()) { Text("保存") } },

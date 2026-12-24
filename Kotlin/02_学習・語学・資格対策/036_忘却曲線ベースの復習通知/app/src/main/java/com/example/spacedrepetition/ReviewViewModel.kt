@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.spacedrepetition
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,8 +22,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+// ブロック設定: 列挙型。固定値と表示ラベルを型安全に管理します。
 enum class ReviewFilter(val label: String) { ALL("すべて"), DUE("復習予定"), SEARCH("検索") }
 
+// ブロック設定: ViewModel。画面用の状態を保持し、Repositoryへデータ操作を依頼します。
 class ReviewViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = ReviewRepository(ReviewDatabase.getInstance(application).reviewCardDao())
     private val _filter = MutableStateFlow(ReviewFilter.ALL)
@@ -44,18 +48,24 @@ class ReviewViewModel(application: Application) : AndroidViewModel(application) 
         repository.cards.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init { viewModelScope.launch { repository.seed() } }
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun setFilter(value: ReviewFilter) { _filter.value = value }
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun setQuery(value: String) { _query.value = value }
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun add(front: String, back: String) {
         if (front.trim().isEmpty() || back.trim().isEmpty()) return
         viewModelScope.launch { repository.add(front, back) }
     }
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun update(card: ReviewCard, front: String, back: String) {
         if (front.trim().isEmpty() || back.trim().isEmpty()) return
         viewModelScope.launch { repository.update(card.copy(front = front.trim(), back = back.trim())) }
     }
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun delete(card: ReviewCard) = viewModelScope.launch { repository.delete(card) }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun schedule(card: ReviewCard, grade: String) {
         val now = System.currentTimeMillis()
         val day = 24L * 60L * 60L * 1000L

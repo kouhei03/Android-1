@@ -1,4 +1,5 @@
 #!/bin/sh
+# ブロック設定: Gradleラッパー起動スクリプト。外部Gradleを必要とせず指定版を起動します。
 
 #
 # Copyright © 2015 the original authors.

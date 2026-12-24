@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.pomodorotimer
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -74,7 +76,9 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -86,7 +90,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun PomodoroTimerTheme(content: @Composable () -> Unit) {
     val colorScheme = androidx.compose.material3.lightColorScheme(
         primary = Color(0xFFD32F2F),
@@ -98,8 +104,11 @@ fun PomodoroTimerTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colorScheme, content = content)
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
     val remainingSeconds by viewModel.remainingSeconds.collectAsStateWithLifecycle()
     val isRunning by viewModel.isRunning.collectAsStateWithLifecycle()
@@ -113,7 +122,9 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
     val totalSeconds = settings.minutesFor(currentPhase) * 60
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = {
                     Text(
@@ -137,6 +148,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         LazyColumn(
+            // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -145,6 +157,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
         ) {
             item {
                 Column(
+                    // ブロック詳細: Columnは子要素を縦方向に配置します。
                     modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
@@ -157,6 +170,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
+                        // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                         value = taskName,
                         onValueChange = viewModel::setTaskName,
                         modifier = Modifier.fillMaxWidth(),
@@ -166,6 +180,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
+                        // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
@@ -182,6 +197,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
                             Text("リセット")
                         }
                         Button(
+                            // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                             onClick = { if (isRunning) viewModel.pause() else viewModel.start() },
                             modifier = Modifier
                                 .weight(1f)
@@ -212,18 +228,21 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
 
             item {
                 Card(
+                    // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
                         containerColor = MaterialTheme.colorScheme.primaryContainer
                     )
                 ) {
                     Row(
+                        // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
+                            // ブロック詳細: Columnは子要素を縦方向に配置します。
                             Text(
                                 text = "本日の完了ポモドーロ数",
                                 style = MaterialTheme.typography.labelLarge
@@ -271,6 +290,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
                 }
             } else {
                 items(todaySessions, key = { it.id }) { session ->
+                    // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                     SessionRow(
                         session = session,
                         onDelete = { viewModel.deleteSession(session) }
@@ -293,6 +313,7 @@ fun PomodoroApp(viewModel: PomodoroViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun PhaseChip(phase: PomodoroPhase) {
     val color = when (phase) {
@@ -313,6 +334,7 @@ private fun PhaseChip(phase: PomodoroPhase) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun TimerCircle(
     remainingSeconds: Int,
@@ -356,6 +378,7 @@ private fun TimerCircle(
             )
         }
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Text(
                 text = formatTime(remainingSeconds),
                 fontSize = 56.sp,
@@ -371,6 +394,7 @@ private fun TimerCircle(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun SessionRow(
     session: PomodoroSession,
@@ -380,6 +404,7 @@ private fun SessionRow(
     val phase = PomodoroPhase.fromKey(session.phase)
 
     Card(
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
@@ -387,6 +412,7 @@ private fun SessionRow(
         )
     ) {
         Row(
+            // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
@@ -399,6 +425,7 @@ private fun SessionRow(
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 Text(
                     text = session.taskName.ifBlank { "（タスク名なし）" },
                     style = MaterialTheme.typography.bodyLarge,
@@ -422,6 +449,7 @@ private fun SessionRow(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun SettingsDialog(
     settings: PomodoroSettings,
@@ -447,6 +475,7 @@ private fun SettingsDialog(
         title = { Text("タイマー設定") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 NumberField(label = "作業（分）", value = work, onValueChange = { work = it })
                 NumberField(label = "短い休憩（分）", value = shortBreak, onValueChange = { shortBreak = it })
                 NumberField(label = "長い休憩（分）", value = longBreak, onValueChange = { longBreak = it })
@@ -478,6 +507,7 @@ private fun SettingsDialog(
     )
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun NumberField(
     label: String,
@@ -485,6 +515,7 @@ private fun NumberField(
     onValueChange: (String) -> Unit
 ) {
     OutlinedTextField(
+        // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
         value = value,
         onValueChange = { text -> onValueChange(text.filter(Char::isDigit)) },
         label = { Text(label) },

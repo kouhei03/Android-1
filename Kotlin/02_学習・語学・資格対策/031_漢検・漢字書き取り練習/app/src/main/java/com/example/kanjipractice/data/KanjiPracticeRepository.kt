@@ -4,10 +4,13 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.kanjipractice.data
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import kotlinx.coroutines.flow.Flow
 
+// ブロック設定: Repository。DAOへのアクセスを集約し、ViewModelへ公開します。
 class KanjiPracticeRepository(private val dao: KanjiCardDao) {
     val cards: Flow<List<KanjiCard>> = dao.getCards()
     suspend fun seedIfEmpty() {

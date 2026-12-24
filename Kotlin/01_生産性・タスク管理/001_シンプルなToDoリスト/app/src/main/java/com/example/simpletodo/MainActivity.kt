@@ -4,8 +4,10 @@
  * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
  * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
  */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.simpletodo
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -64,7 +66,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.simpletodo.data.Todo
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -76,7 +80,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun TodoAppTheme(content: @Composable () -> Unit) {
     val colorScheme = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF6750A4),
@@ -88,8 +94,11 @@ fun TodoAppTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colorScheme, content = content)
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun TodoApp(viewModel: TodoViewModel = viewModel()) {
     val todos by viewModel.todos.collectAsStateWithLifecycle()
     val allTodos by viewModel.allTodos.collectAsStateWithLifecycle()
@@ -101,7 +110,9 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
     val totalCount = allTodos.size
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = {
                     Text(
@@ -117,24 +128,28 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp)
         ) {
             Card(
+                // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.primaryContainer
                 )
             ) {
                 Row(
+                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
+                        // ブロック詳細: Columnは子要素を縦方向に配置します。
                         Text(
                             text = "今日の進捗",
                             style = MaterialTheme.typography.labelLarge
@@ -164,10 +179,12 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = newTodoTitle,
                     onValueChange = { newTodoTitle = it },
                     modifier = Modifier.weight(1f),
@@ -177,6 +194,7 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Button(
+                    // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                     onClick = {
                         viewModel.addTodo(newTodoTitle)
                         newTodoTitle = ""
@@ -197,6 +215,7 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 TodoFilter.entries.forEach { item ->
                     FilterChip(
                         selected = filter == item,
@@ -212,10 +231,12 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
                 EmptyState(filter)
             } else {
                 LazyColumn(
+                    // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(todos, key = { it.id }) { todo ->
+                        // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                         TodoRow(
                             todo = todo,
                             onToggle = { viewModel.toggleTodo(todo) },
@@ -241,6 +262,7 @@ fun TodoApp(viewModel: TodoViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun TodoRow(
     todo: Todo,
@@ -249,6 +271,7 @@ private fun TodoRow(
     onDelete: () -> Unit
 ) {
     Card(
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp)),
@@ -261,6 +284,7 @@ private fun TodoRow(
         )
     ) {
         Row(
+            // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(start = 4.dp, end = 4.dp),
@@ -305,6 +329,7 @@ private fun TodoRow(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun EmptyState(filter: TodoFilter) {
     val message = when (filter) {
@@ -314,6 +339,7 @@ private fun EmptyState(filter: TodoFilter) {
     }
 
     Column(
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 48.dp),
@@ -334,6 +360,7 @@ private fun EmptyState(filter: TodoFilter) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun EditTodoDialog(
     todo: Todo,
@@ -347,6 +374,7 @@ private fun EditTodoDialog(
         title = { Text("タスクを編集") },
         text = {
             OutlinedTextField(
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                 value = title,
                 onValueChange = { title = it },
                 singleLine = true,

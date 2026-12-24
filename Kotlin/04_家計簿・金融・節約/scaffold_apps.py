@@ -8,7 +8,9 @@ import os
 import shutil
 import stat
 
+# ブロック設定: 基準パス。スクリプト位置を起点に参照先と生成先を決定します。
 BASE = os.path.dirname(os.path.abspath(__file__))
+# ブロック設定: テンプレート参照先。生成時にラッパーやGradle設定をコピーします。
 REF = os.path.join(
     BASE,
     "..",
@@ -16,6 +18,7 @@ REF = os.path.join(
     "001_シンプルなToDoリスト",
 )
 
+# ブロック設定: アプリ定義一覧。ディレクトリ名、ルート名、パッケージ名、表示名を定義します。
 APPS = [
     ("061_レシートOCR自動入力家計簿", "ReceiptLedger", "receiptledger", "レシート家計簿", ["CAMERA"]),
     ("062_固定費・サブスク管理カレンダー", "SubscriptionCalendar", "subscriptioncalendar", "サブスク管理", []),
@@ -39,6 +42,7 @@ APPS = [
     ("080_年間収支レポートPDF生成", "AnnualFinanceReport", "annualfinancereport", "年間収支レポート", []),
 ]
 
+# ブロック設定: 除外設定テンプレート。ビルド成果物とローカル設定をGit管理対象外にします。
 GITIGNORE = """.gradle/
 build/
 app/build/
@@ -47,6 +51,7 @@ local.properties
 .idea/
 """
 
+# ブロック設定: ルートビルドテンプレート。AndroidとKotlinプラグインのバージョンを定義します。
 ROOT_BUILD = """plugins {
     id("com.android.application") version "8.7.3" apply false
     id("org.jetbrains.kotlin.android") version "2.0.21" apply false
@@ -55,6 +60,7 @@ ROOT_BUILD = """plugins {
 }
 """
 
+# ブロック設定: 設定テンプレート。リポジトリ、モジュール名、appモジュールを定義します。
 SETTINGS = """pluginManagement {
     repositories {
         google()
@@ -80,6 +86,7 @@ android.useAndroidX=true
 kotlin.code.style=official
 """
 
+# ブロック設定: appモジュールテンプレート。SDK、Compose、Room、ライブラリ依存を定義します。
 APP_BUILD = """plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -129,6 +136,7 @@ dependencies {
 }
 """
 
+# ブロック設定: Manifestテンプレート。権限、アプリ情報、起動Activityを定義します。
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 {permissions}{extra}    <application
@@ -149,12 +157,14 @@ MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def main():
     for dirname, root, pkg, app_name, features in APPS:
         target = os.path.join(BASE, dirname)
@@ -216,6 +226,7 @@ def main():
         print(f"scaffolded {dirname} -> com.example.{pkg}")
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def main_activity(pkg, app_name):
     return f'''package com.example.{pkg}
 
@@ -267,6 +278,7 @@ import com.example.{pkg}.data.FinanceRecord
 import java.text.NumberFormat
 import java.util.Locale
 
+# ブロック設定: クラス定義ブロック。関連する状態と処理をひとつの型としてまとめます。
 class MainActivity : ComponentActivity {{
     override fun onCreate(savedInstanceState: Bundle?) {{
         super.onCreate(savedInstanceState)
@@ -427,6 +439,7 @@ private fun RecordRow(record: FinanceRecord, onDelete: () -> Unit) {{
 '''
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def view_model(pkg):
     return f'''package com.example.{pkg}
 
@@ -441,6 +454,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+# ブロック設定: クラス定義ブロック。関連する状態と処理をひとつの型としてまとめます。
 class FinanceViewModel(application: Application) : AndroidViewModel(application) {{
     private val repository = FinanceRepository(
         FinanceDatabase.getInstance(application).financeDao()
@@ -464,6 +478,7 @@ class FinanceViewModel(application: Application) : AndroidViewModel(application)
 '''
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def entity(pkg):
     return f'''package com.example.{pkg}.data
 
@@ -480,6 +495,7 @@ data class FinanceRecord(
 '''
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def dao(pkg):
     return f'''package com.example.{pkg}.data
 
@@ -503,6 +519,7 @@ interface FinanceDao {{
 '''
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def database(pkg):
     return f'''package com.example.{pkg}.data
 
@@ -532,9 +549,11 @@ abstract class FinanceDatabase : RoomDatabase() {{
 '''
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def repository(pkg):
     return f'''package com.example.{pkg}.data
 
+# ブロック設定: クラス定義ブロック。関連する状態と処理をひとつの型としてまとめます。
 class FinanceRepository(private val dao: FinanceDao) {{
     val records = dao.records()
 
