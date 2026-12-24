@@ -1,5 +1,13 @@
+/*
+ * ファイル概要: 画面状態とRoomデータ操作を仲介します。
+ * 使用方法: 画面操作に応じてアプリの記録を追加・削除します。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.pomodorotimer
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -20,22 +28,27 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Calendar
 
+// ブロック設定: 列挙型。固定値と表示ラベルを型安全に管理します。
 enum class PomodoroPhase(val key: String, val label: String) {
     WORK("WORK", "作業"),
     SHORT_BREAK("SHORT_BREAK", "短い休憩"),
     LONG_BREAK("LONG_BREAK", "長い休憩");
 
+    // ブロック設定: Companionオブジェクト。クラス共通定数と生成メソッドを提供します。
     companion object {
+        // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
         fun fromKey(key: String): PomodoroPhase = entries.firstOrNull { it.key == key } ?: WORK
     }
 }
 
+// ブロック設定: データモデル。画面、ViewModel、Roomで共有するフィールドを定義します。
 data class PomodoroSettings(
     val workMinutes: Int = 25,
     val shortBreakMinutes: Int = 5,
     val longBreakMinutes: Int = 15,
     val pomodorosUntilLongBreak: Int = 4
 ) {
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun minutesFor(phase: PomodoroPhase): Int = when (phase) {
         PomodoroPhase.WORK -> workMinutes
         PomodoroPhase.SHORT_BREAK -> shortBreakMinutes
@@ -43,7 +56,9 @@ data class PomodoroSettings(
     }
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalCoroutinesApi::class)
+// ブロック設定: ViewModel。画面用の状態を保持し、Repositoryへデータ操作を依頼します。
 class PomodoroViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = PomodoroRepository(
         PomodoroDatabase.getInstance(application).pomodoroSessionDao()
@@ -80,10 +95,12 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
     private val totalSeconds: Int
         get() = _settings.value.minutesFor(_currentPhase.value) * 60
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun setTaskName(name: String) {
         _taskName.value = name
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun start() {
         if (_isRunning.value) return
         if (_remainingSeconds.value <= 0) {
@@ -101,22 +118,26 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun pause() {
         timerJob?.cancel()
         timerJob = null
         _isRunning.value = false
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun reset() {
         pause()
         _remainingSeconds.value = totalSeconds
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun skip() {
         pause()
         moveToNextPhase(countAsCompleted = false)
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun updateSettings(settings: PomodoroSettings) {
         _settings.value = settings
         if (!_isRunning.value) {
@@ -124,6 +145,7 @@ class PomodoroViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun deleteSession(session: PomodoroSession) {
         viewModelScope.launch {
             repository.delete(session)

@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
+# ファイル概要: 指定カテゴリのAndroidアプリプロジェクトを一括生成します。
+# 使用方法: python3 scaffold_apps.py を実行します。
+# 起動方法: 対象ディレクトリへ移動してPythonスクリプトを実行します。
+# ビルド方法: 生成後に各プロジェクトで ./gradlew assembleDebug を実行します。
 """Generate boilerplate for apps 002-020 based on 001_シンプルなToDoリスト."""
 import os
 import shutil
 import stat
 
+# ブロック設定: 基準パス。スクリプト位置を起点に参照先と生成先を決定します。
 BASE = os.path.dirname(os.path.abspath(__file__))
+# ブロック設定: テンプレート参照先。生成時にラッパーやGradle設定をコピーします。
 REF = os.path.join(BASE, "001_シンプルなToDoリスト")
 
 # (dir, rootProjectName, packageSuffix, appName, extraDeps, permissions, manifestExtra)
+# ブロック設定: アプリ定義一覧。ディレクトリ名、ルート名、パッケージ名、表示名を定義します。
 APPS = [
     ("002_ポモドーロタイマー", "PomodoroTimer", "pomodorotimer", "ポモドーロタイマー", [], [], ""),
     ("003_カンバン方式タスク管理", "KanbanBoard", "kanbanboard", "カンバンボード", [], [], ""),
@@ -37,6 +44,7 @@ APPS = [
     ("020_時間計測・作業ログ分析ツール", "TimeTracker", "timetracker", "作業ログ", [], [], ""),
 ]
 
+# ブロック設定: 除外設定テンプレート。ビルド成果物とローカル設定をGit管理対象外にします。
 GITIGNORE = """.gradle/
 build/
 app/build/
@@ -45,6 +53,7 @@ local.properties
 .idea/
 """
 
+# ブロック設定: ルートビルドテンプレート。AndroidとKotlinプラグインのバージョンを定義します。
 ROOT_BUILD = """plugins {
     id("com.android.application") version "8.7.3" apply false
     id("org.jetbrains.kotlin.android") version "2.0.21" apply false
@@ -53,6 +62,7 @@ ROOT_BUILD = """plugins {
 }
 """
 
+# ブロック設定: 設定テンプレート。リポジトリ、モジュール名、appモジュールを定義します。
 SETTINGS = """pluginManagement {{
     repositories {{
         google()
@@ -78,6 +88,7 @@ android.useAndroidX=true
 kotlin.code.style=official
 """
 
+# ブロック設定: appモジュールテンプレート。SDK、Compose、Room、ライブラリ依存を定義します。
 APP_BUILD = """plugins {{
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -129,6 +140,7 @@ dependencies {{
 }}
 """
 
+# ブロック設定: Manifestテンプレート。権限、アプリ情報、起動Activityを定義します。
 MANIFEST = """<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 {permissions}{manifest_extra}    <application
@@ -155,12 +167,14 @@ STRINGS = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def write(path, content):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(content)
 
 
+# ブロック設定: 定義ブロック。再利用可能な処理と引数、返り値を実装します。
 def main():
     for dirname, root, pkg, name, extra, perms, manifest_extra in APPS:
         target = os.path.join(BASE, dirname)

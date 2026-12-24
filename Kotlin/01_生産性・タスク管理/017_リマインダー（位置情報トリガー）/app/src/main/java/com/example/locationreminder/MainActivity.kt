@@ -1,5 +1,13 @@
+/*
+ * ファイル概要: 画面のエントリーポイントとCompose UIを定義します。
+ * 使用方法: 項目名とメモを入力して追加し、一覧を確認できます。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.locationreminder
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -72,7 +80,9 @@ import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -84,7 +94,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun LocationReminderTheme(content: @Composable () -> Unit) {
     val colorScheme = androidx.compose.material3.lightColorScheme(
         primary = androidx.compose.ui.graphics.Color(0xFF00696E),
@@ -103,8 +115,11 @@ private val locationPermissions = arrayOf(
     Manifest.permission.ACCESS_COARSE_LOCATION
 )
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun LocationReminderApp(viewModel: LocationReminderViewModel = viewModel()) {
     val reminders by viewModel.reminders.collectAsStateWithLifecycle()
     val currentLocation by viewModel.currentLocation.collectAsStateWithLifecycle()
@@ -133,7 +148,9 @@ fun LocationReminderApp(viewModel: LocationReminderViewModel = viewModel()) {
     }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = {
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
             CenterAlignedTopAppBar(
                 title = {
                     Text(
@@ -157,6 +174,7 @@ fun LocationReminderApp(viewModel: LocationReminderViewModel = viewModel()) {
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
         Column(
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
@@ -186,10 +204,12 @@ fun LocationReminderApp(viewModel: LocationReminderViewModel = viewModel()) {
                 EmptyState()
             } else {
                 LazyColumn(
+                    // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     items(reminders, key = { it.reminder.id }) { model ->
+                        // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                         ReminderCard(
                             model = model,
                             onToggle = { viewModel.toggleActive(model.reminder) },
@@ -228,6 +248,7 @@ fun LocationReminderApp(viewModel: LocationReminderViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun CurrentLocationCard(
     location: Pair<Double, Double>?,
@@ -239,13 +260,16 @@ private fun CurrentLocationCard(
     onRequestPermission: () -> Unit
 ) {
     Card(
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primaryContainer
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Icon(
                     imageVector = Icons.Filled.MyLocation,
                     contentDescription = null,
@@ -253,6 +277,7 @@ private fun CurrentLocationCard(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Column(modifier = Modifier.weight(1f)) {
+                    // ブロック詳細: Columnは子要素を縦方向に配置します。
                     Text(
                         text = "現在地",
                         style = MaterialTheme.typography.labelLarge
@@ -283,8 +308,10 @@ private fun CurrentLocationCard(
             }
             Spacer(modifier = Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 if (hasPermission) {
                     Button(
+                        // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                         onClick = onRefresh,
                         enabled = !isLocating,
                         shape = RoundedCornerShape(14.dp)
@@ -298,6 +325,7 @@ private fun CurrentLocationCard(
                     }
                 } else {
                     Button(
+                        // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                         onClick = onRequestPermission,
                         shape = RoundedCornerShape(14.dp)
                     ) {
@@ -314,6 +342,7 @@ private fun CurrentLocationCard(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun ReminderCard(
     model: ReminderUiModel,
@@ -323,6 +352,7 @@ private fun ReminderCard(
 ) {
     val reminder = model.reminder
     Card(
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp)),
@@ -335,7 +365,9 @@ private fun ReminderCard(
         )
     ) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Text(
                     text = reminder.title,
                     style = MaterialTheme.typography.titleMedium,
@@ -385,6 +417,7 @@ private fun ReminderCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Text(
                     text = model.distanceMeters?.let { "現在地から ${formatDistance(it)}" } ?: "距離: 現在地未取得",
                     style = MaterialTheme.typography.bodySmall,
@@ -413,9 +446,11 @@ private fun ReminderCard(
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun EmptyState() {
     Column(
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 48.dp),
@@ -436,6 +471,7 @@ private fun EmptyState() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun ReminderDialog(
     reminder: LocationReminder?,
@@ -465,10 +501,12 @@ private fun ReminderDialog(
         title = { Text(if (reminder == null) "リマインダーを追加" else "リマインダーを編集") },
         text = {
             Column(
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = title,
                     onValueChange = { title = it },
                     label = { Text("タイトル") },
@@ -476,6 +514,7 @@ private fun ReminderDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = memo,
                     onValueChange = { memo = it },
                     label = { Text("メモ") },
@@ -483,6 +522,7 @@ private fun ReminderDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = latitudeText,
                     onValueChange = { latitudeText = it },
                     label = { Text("緯度 (-90〜90)") },
@@ -492,6 +532,7 @@ private fun ReminderDialog(
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
+                    // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
                     value = longitudeText,
                     onValueChange = { longitudeText = it },
                     label = { Text("経度 (-180〜180)") },
@@ -522,6 +563,7 @@ private fun ReminderDialog(
                     style = MaterialTheme.typography.labelLarge
                 )
                 Row(
+                    // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

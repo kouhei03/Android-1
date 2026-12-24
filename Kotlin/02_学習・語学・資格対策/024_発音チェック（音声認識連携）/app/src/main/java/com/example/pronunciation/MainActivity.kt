@@ -1,5 +1,13 @@
+/*
+ * ファイル概要: 画面のエントリーポイントとCompose UIを定義します。
+ * 使用方法: 項目名とメモを入力して追加し、一覧を確認できます。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.pronunciation
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -42,11 +50,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.util.Locale
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
     private lateinit var speechLauncher: ActivityResultLauncher<Intent>
     private lateinit var permissionLauncher: ActivityResultLauncher<String>
     private val transcriptState = mutableStateOf("")
 
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         speechLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -66,19 +76,28 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun PronunciationTheme(content: @Composable () -> Unit) { MaterialTheme(colorScheme = androidx.compose.material3.lightColorScheme(primary = Color(0xFFD32F2F), background = Color(0xFFFFF8F7)), content = content) }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun PronunciationApp(vm: PronunciationViewModel = viewModel(), transcriptState: androidx.compose.runtime.MutableState<String>, onSpeak: () -> Unit) {
     val checks by vm.checks.collectAsStateWithLifecycle(); var target by remember { mutableStateOf("Please repeat this sentence") }; val transcript by transcriptState
     val score = if (target.isNotBlank() && transcript.isNotBlank()) vm.compare(target, transcript) else 0
     Scaffold(topBar = { CenterAlignedTopAppBar(title = { Text("発音チェック", fontWeight = FontWeight.Bold) }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)) }, containerColor = MaterialTheme.colorScheme.background) { pad ->
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         Column(Modifier.padding(pad).padding(16.dp).fillMaxSize()) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             OutlinedTextField(target, { target = it }, label = { Text("練習するテキスト") }, modifier = Modifier.fillMaxWidth())
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             Spacer(Modifier.height(8.dp)); Text("認識結果: ${if (transcript.isBlank()) "未取得" else transcript}"); Spacer(Modifier.height(8.dp)); Text("発音スコア: $score 点"); LinearProgressIndicator(progress = score / 100f, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
             Button(onClick = onSpeak, modifier = Modifier.fillMaxWidth()) { Text("話して認識") }; Spacer(Modifier.height(8.dp)); Button(onClick = { vm.save(target, transcript, score); transcriptState.value = "" }, enabled = target.isNotBlank() && transcript.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("結果を保存") }
+                // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
             Spacer(Modifier.height(12.dp)); Text("履歴", style = MaterialTheme.typography.titleMedium); LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.weight(1f)) { items(checks, key = { it.id }) { item -> Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) { Text(item.target, style = MaterialTheme.typography.titleSmall); Text("認識: ${item.transcript}"); Text("スコア ${item.score}点") } } } }
         }
     }

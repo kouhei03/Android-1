@@ -1,5 +1,13 @@
+/*
+ * ファイル概要: 画面のエントリーポイントとCompose UIを定義します。
+ * 使用方法: 項目名とメモを入力して追加し、一覧を確認できます。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.studytimer
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -56,27 +64,39 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) { super.onCreate(savedInstanceState); enableEdgeToEdge(); setContent { StudyTimerTheme { StudyTimerApp() } } }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun StudyTimerTheme(content: @Composable () -> Unit) { MaterialTheme(colorScheme = androidx.compose.material3.lightColorScheme(primary = Color(0xFFEF6C00), background = Color(0xFFFFF8F1)), content = content) }
 
+// ブロック設定: 列挙型。固定値と表示ラベルを型安全に管理します。
 enum class Range(val label: String) { TODAY("今日"), WEEK("今週"), ALL("全期間") }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun StudyTimerApp(vm: StudyTimerViewModel = viewModel()) {
     val categories by vm.categories.collectAsStateWithLifecycle(); val logs by vm.logs.collectAsStateWithLifecycle(); var selectedCategory by remember { mutableStateOf<StudyCategory?>(null) }; var running by remember { mutableStateOf(false) }; var seconds by remember { mutableIntStateOf(0) }; var range by remember { mutableStateOf(Range.TODAY) }; var newCategory by remember { mutableStateOf("") }; var editing by remember { mutableStateOf<StudyLog?>(null) }
     LaunchedEffect(running) { while (running) { delay(1000); seconds++ } }
     val selected = selectedCategory ?: categories.firstOrNull()
     val filtered = filterLogs(logs, range)
     Scaffold(topBar = { CenterAlignedTopAppBar(title = { Text("勉強タイマー", fontWeight = FontWeight.Bold) }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)) }, containerColor = MaterialTheme.colorScheme.background) { pad ->
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         Column(Modifier.padding(pad).padding(16.dp).fillMaxSize()) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { Range.entries.forEach { item -> FilterChip(range == item, { range = item }, label = { Text(item.label) }) } }
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
             Spacer(Modifier.height(8.dp)); Text(formatSeconds(seconds), style = MaterialTheme.typography.displaySmall, modifier = Modifier.align(Alignment.CenterHorizontally)); Spacer(Modifier.height(8.dp))
             OutlinedTextField(newCategory, { newCategory = it }, label = { Text("科目を追加") }, modifier = Modifier.fillMaxWidth(), singleLine = true); Spacer(Modifier.height(6.dp)); Button({ vm.addCategory(newCategory); newCategory = "" }, enabled = newCategory.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("科目を追加") }
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             Spacer(Modifier.height(8.dp)); Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) { categories.forEach { item -> FilterChip(selected?.id == item.id, { selectedCategory = item }, label = { Text(item.name) }) } }
             Spacer(Modifier.height(8.dp)); Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button({ running = true }, enabled = selected != null && !running, modifier = Modifier.weight(1f)) { Text("開始") }; Button({ if (selected != null) vm.stopAndSave(selected, seconds); running = false; seconds = 0 }, enabled = running && selected != null, modifier = Modifier.weight(1f)) { Text("停止して保存") } }
             Spacer(Modifier.height(12.dp)); Text("科目別合計", style = MaterialTheme.typography.titleMedium); CategoryChart(filtered)
@@ -86,14 +106,17 @@ fun StudyTimerApp(vm: StudyTimerViewModel = viewModel()) {
     editing?.let { log -> EditLogDialog(log, onDismiss = { editing = null }, onSave = { value -> vm.updateLog(log.copy(durationSeconds = value)); editing = null }) }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun CategoryChart(logs: List<StudyLog>) {
     val totals = logs.groupBy { it.categoryName }.mapValues { entry -> entry.value.sumOf { it.durationSeconds } }.toList().sortedByDescending { it.second }
     if (totals.isEmpty()) { Text("記録はありません") ; return }
     val max = totals.maxOf { it.second }.coerceAtLeast(1)
     Column(Modifier.fillMaxWidth().height(150.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { totals.take(5).forEach { (name, total) -> Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) { Text(name, modifier = Modifier.width(70.dp)); Canvas(Modifier.weight(1f).height(18.dp)) { val fraction = total.toFloat() / max; drawRoundRect(color = Color(0xFFEF6C00), topLeft = Offset.Zero, size = Size(size.width * fraction, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(8.dp.toPx(), 8.dp.toPx())) }; Text(" ${formatSeconds(total)}", modifier = Modifier.width(64.dp)) } } }
+        // ブロック詳細: Columnは子要素を縦方向に配置します。
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun EditLogDialog(log: StudyLog, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
     var minutes by remember(log.id) { mutableStateOf((log.durationSeconds / 60).toString()) }

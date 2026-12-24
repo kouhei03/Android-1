@@ -1,5 +1,13 @@
+/*
+ * ファイル概要: 画面状態とRoomデータ操作を仲介します。
+ * 使用方法: 画面操作に応じてアプリの記録を追加・削除します。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.locationreminder
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.Manifest
 import android.app.Application
 import android.content.pm.PackageManager
@@ -21,12 +29,14 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+// ブロック設定: データモデル。画面、ViewModel、Roomで共有するフィールドを定義します。
 data class ReminderUiModel(
     val reminder: LocationReminder,
     val distanceMeters: Float?,
     val isInRange: Boolean
 )
 
+// ブロック設定: ViewModel。画面用の状態を保持し、Repositoryへデータ操作を依頼します。
 class LocationReminderViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = LocationReminderRepository(
         LocationReminderDatabase.getInstance(application).locationReminderDao()
@@ -74,6 +84,7 @@ class LocationReminderViewModel(application: Application) : AndroidViewModel(app
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun hasLocationPermission(): Boolean {
         val context = getApplication<Application>()
         val fine = ContextCompat.checkSelfPermission(
@@ -87,6 +98,7 @@ class LocationReminderViewModel(application: Application) : AndroidViewModel(app
         return fine || coarse
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun refreshLocation() {
         if (_isLocating.value) return
         if (!hasLocationPermission()) {
@@ -120,10 +132,12 @@ class LocationReminderViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun clearLocationError() {
         _locationError.value = null
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun addReminder(
         title: String,
         memo: String,
@@ -137,6 +151,7 @@ class LocationReminderViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun updateReminder(
         reminder: LocationReminder,
         title: String,
@@ -160,12 +175,14 @@ class LocationReminderViewModel(application: Application) : AndroidViewModel(app
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun toggleActive(reminder: LocationReminder) {
         viewModelScope.launch {
             repository.toggleActive(reminder)
         }
     }
 
+    // ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
     fun deleteReminder(reminder: LocationReminder) {
         viewModelScope.launch {
             repository.delete(reminder)

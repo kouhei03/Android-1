@@ -1,5 +1,13 @@
+/*
+ * ファイル概要: 画面のエントリーポイントとCompose UIを定義します。
+ * 使用方法: 項目名とメモを入力して追加し、一覧を確認できます。
+ * 起動方法: Android Studioで対象モジュールを開き、Runを実行します。
+ * ビルド方法: プロジェクト直下で ./gradlew assembleDebug を実行します。
+ */
+// ブロック設定: パッケージ宣言。Kotlin型とAndroidリソースが属する名前空間を定義します。
 package com.example.kanjipractice
 
+// ブロック設定: インポート群。Android、Compose、Room、Lifecycleの依存型をこのファイルへ取り込みます。
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -56,7 +64,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.kanjipractice.data.KanjiCard
 
+// ブロック設定: Activityエントリーポイント。アプリ起動時にCompose画面を配置します。
 class MainActivity : ComponentActivity() {
+    // ブロック設定: 初期化処理。Activity生成時にEdge-to-edge表示とComposeを開始します。
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -64,7 +74,9 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun KanjiPracticeTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = androidx.compose.material3.lightColorScheme(
@@ -76,8 +88,11 @@ fun KanjiPracticeTheme(content: @Composable () -> Unit) {
     )
 }
 
+// ブロック設定: 実験APIの許可。Composeで使用する実験的APIをこの宣言に限定します。
 @OptIn(ExperimentalMaterial3Api::class)
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
+// ブロック設定: 関数ブロック。入力を処理して結果または副作用を返します。
 fun KanjiPracticeApp(viewModel: KanjiPracticeViewModel = viewModel()) {
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val allCards by viewModel.allCards.collectAsStateWithLifecycle()
@@ -88,19 +103,25 @@ fun KanjiPracticeApp(viewModel: KanjiPracticeViewModel = viewModel()) {
     var quizCard by remember { mutableStateOf<KanjiCard?>(null) }
 
     Scaffold(
+        // ブロック詳細: Scaffoldは画面全体の構造とTopAppBarを管理します。
         topBar = { CenterAlignedTopAppBar(title = { Text("漢字練習", fontWeight = FontWeight.Bold) }, colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = MaterialTheme.colorScheme.background)) },
+            // ブロック詳細: TopAppBarにはアプリ名または画面タイトルを表示します。
         containerColor = MaterialTheme.colorScheme.background
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             OutlinedTextField(value = query, onValueChange = viewModel::setQuery, label = { Text("漢字・意味を検索") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 listOf("すべて", "N5", "N4").forEach { item ->
                     FilterChip(selected = level == item, onClick = { viewModel.setLevel(item) }, label = { Text(item) })
                 }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Text("収録 ${allCards.size} 字", style = MaterialTheme.typography.titleMedium)
                 Row {
                     if (cards.isNotEmpty()) Button(onClick = { quizCard = cards.random() }) { Text("クイズ") }
@@ -109,7 +130,9 @@ fun KanjiPracticeApp(viewModel: KanjiPracticeViewModel = viewModel()) {
                 }
             }
             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // ブロック詳細: 記録一覧を縦スクロールで効率的に表示します。
                 items(cards, key = { it.id }) { card ->
+                    // ブロック詳細: 各レコードを一意IDで識別し、行Composableへ渡します。
                     KanjiRow(card, onMastery = { viewModel.setMastery(card, (card.mastery + 1) % 6) }, onEdit = { editing = card }, onDelete = { viewModel.delete(card) })
                 }
                 item { Spacer(Modifier.height(16.dp)) }
@@ -123,11 +146,13 @@ fun KanjiPracticeApp(viewModel: KanjiPracticeViewModel = viewModel()) {
         var answered by remember(card.id) { mutableStateOf<String?>(null) }
         AlertDialog(onDismissRequest = { quizCard = null }, title = { Text("漢字クイズ") }, text = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, Modifier.fillMaxWidth()) {
+                // ブロック詳細: Columnは子要素を縦方向に配置します。
                 Text(card.character, style = MaterialTheme.typography.displayLarge, fontWeight = FontWeight.Bold)
                 Text("読み：${if (card.onReading.isNotEmpty()) card.onReading else card.kunReading}")
                 Spacer(Modifier.height(8.dp))
                 choices.forEach { choice ->
                     Button(onClick = { answered = choice }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) { Text(choice) }
+                        // ブロック詳細: ボタン押下時に検証を行い、ViewModelへ保存処理を依頼します。
                     Spacer(Modifier.height(4.dp))
                 }
                 answered?.let { Text(if (it == card.meaning) "正解！" else "正解は「${card.meaning}」") }
@@ -136,13 +161,18 @@ fun KanjiPracticeApp(viewModel: KanjiPracticeViewModel = viewModel()) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun KanjiRow(card: KanjiCard, onMastery: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+        // ブロック詳細: Cardは一件分の記録を視覚的に分離して表示します。
         Column(Modifier.padding(12.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // ブロック詳細: Rowは入力欄や操作ボタンを横方向に配置します。
                 Text(card.character, style = MaterialTheme.typography.headlineLarge, modifier = Modifier.padding(end = 12.dp))
                 Column(Modifier.weight(1f)) {
+                    // ブロック詳細: Columnは子要素を縦方向に配置します。
                     Text(card.meaning, fontWeight = FontWeight.SemiBold)
                     Text("音 ${card.onReading}・訓 ${card.kunReading}", style = MaterialTheme.typography.bodySmall)
                     Text("${card.level}・${card.strokeCount}画", style = MaterialTheme.typography.labelMedium)
@@ -157,6 +187,7 @@ private fun KanjiRow(card: KanjiCard, onMastery: () -> Unit, onEdit: () -> Unit,
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun StrokeGrid(character: String) {
     val strokes = remember { mutableStateListOf<List<Offset>>() }
@@ -178,6 +209,7 @@ private fun StrokeGrid(character: String) {
     }
 }
 
+// ブロック設定: Compose UI宣言。状態変化時に画面を再描画する関数です。
 @Composable
 private fun CardDialog(card: KanjiCard?, onDismiss: () -> Unit, onConfirm: (KanjiCard) -> Unit) {
     var character by remember(card) { mutableStateOf(card?.character ?: "") }
@@ -188,12 +220,19 @@ private fun CardDialog(card: KanjiCard?, onDismiss: () -> Unit, onConfirm: (Kanj
     var strokes by remember(card) { mutableStateOf(card?.strokeCount?.toString() ?: "1") }
     AlertDialog(onDismissRequest = onDismiss, title = { Text(if (card == null) "漢字を追加" else "漢字を編集") }, text = {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            // ブロック詳細: Columnは子要素を縦方向に配置します。
             OutlinedTextField(character, { character = it.take(1) }, label = { Text("漢字") }, singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             OutlinedTextField(meaning, { meaning = it }, label = { Text("意味") }, singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             OutlinedTextField(onReading, { onReading = it }, label = { Text("音読み") }, singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             OutlinedTextField(kunReading, { kunReading = it }, label = { Text("訓読み") }, singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             OutlinedTextField(level, { level = it }, label = { Text("級（N5/N4）") }, singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
             OutlinedTextField(strokes, { strokes = it.filter(Char::isDigit) }, label = { Text("画数") }, singleLine = true)
+                // ブロック詳細: 入力値を状態変数へ反映し、ユーザー入力を受け取ります。
         }
     }, confirmButton = { TextButton(onClick = {
         val count = strokes.toIntOrNull() ?: 1
